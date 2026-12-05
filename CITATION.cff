@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The flood polynomial: path factorizations and three-vertex subgraph counts"
+type: software
+authors:
+  - family-names: "Denktaş"
+    given-names: "Köksal Berkay"
+version: "1.0.0"
+doi: "10.5281/zenodo.24873142"
+date-released: "2026-12-05"
+license: Apache-2.0
+repository-code: "https://github.com/KoksalBerkay/flood-polynomial"
+abstract: >-
+  Lean 4 formalization and manuscript answering Question 6.2 of Saoub,
+  Weselcouch, Wilhoit, and Wills on the flood polynomial: the flood polynomial
+  of P_n is that of P_m times that of a graph H exactly when n = m,
+  (m, n) = (1, 2), or m >= 3 and n = 2^r m with r >= 1, and then H is
+  determined up to isomorphism. For cycles only the trivial factorization
+  occurs. For Question 6.1 it gives a formula for the third coefficient, which
+  determines one signed count of four degree-restricted three-vertex
+  configurations and no other combination of them; the plain induced triple
+  counts are not determined. It also shows that every coefficient is a local
+  count, and that for graphs of maximum degree two the reversed flood
+  polynomial is an independence polynomial.
+keywords:
+  - flood polynomial
+  - graph polynomials
+  - Fibonacci polynomials
+  - Lean 4
+  - Mathlib
+references:
+  - type: article
+    title: "The flood polynomial of a graph"
+    authors:
+      - family-names: "Saoub"
+        given-names: "Karin R."
+      - family-names: "Weselcouch"
+        given-names: "Michael"
+      - family-names: "Wilhoit"
+        given-names: "Trey"
+      - family-names: "Wills"
+        given-names: "Jackson"
+    identifiers:
+      - type: other
+        value: "arXiv:2504.04233"

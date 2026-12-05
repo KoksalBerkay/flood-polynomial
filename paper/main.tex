@@ -1,0 +1,1026 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.12in]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage[hidelinks,unicode]{hyperref}
+\newcommand{\paperauthor}{Köksal Berkay Denktaş}
+\hypersetup{pdfauthor={\paperauthor}}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small \paperauthor}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\el}{\operatorname{el}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Low}{\operatorname{Low}}
+\newcommand{\Dbl}{\operatorname{D}}
+\newcommand{\Phis}{\Phi}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+
+\title{The flood polynomial: path factorizations\\ and three-vertex subgraph counts}
+\author{\paperauthor}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The flood polynomial of a graph counts the starting sets that eventually flood
+every vertex under a two-neighbor rule. Saoub, Weselcouch, Wilhoit, and Wills
+asked when the flood polynomial of one path equals the flood polynomial of
+another path times that of a graph. I show that for \(m,n\geq 1\) this happens exactly
+when \(n=m\), or \((m,n)=(1,2)\), or \(m\geq 3\) and \(n=2^r m\) with
+\(r\geq 1\). In the last case the other factor is the disjoint union of the
+cycles of lengths \(m,2m,\dots,2^{r-1}m\), and in the first two it is empty or
+a single vertex. For cycles the analogous factorization occurs only
+trivially. They also asked whether the flood polynomial determines counts of
+three-vertex subgraphs, as its top coefficients determine the number of vertices of degree at most
+one and the number of edges between vertices of degree two. I give a formula for the next
+coefficient. It determines one signed count of four kinds of three-vertex
+configurations defined by vertex degrees, and no other linear combination of
+these four counts. For the plain induced triple counts, in contrast, no
+linear combination is determined except multiples of the total number of
+triples. All results are checked in Lean~4
+with Mathlib.
+\end{abstract}
+
+\section{Introduction}
+
+In a finite simple graph \(G\), begin with a set \(S\) of flooded vertices.
+At each round, flood every vertex with at least two flooded neighbors.
+Flooded vertices remain flooded. The flood polynomial \(F_G(x)\) has
+one term \(x^{|S|}\) for every \(S\) that eventually floods all of \(G\).
+Write \(P_n\) for the path on \(n\) vertices and \(C_k\) for the cycle on
+\(k\geq 3\) vertices. The graph with no vertices has \(F=1\).
+
+Saoub, Weselcouch, Wilhoit, and Wills introduced this polynomial and closed
+their preprint with open questions \cite{flood}. I answer Questions~6.2
+and~6.1. Question numbers refer to version~1 of that preprint.
+
+\paragraph{Question 6.2: path factors.}
+For which \(m,n\) is \(F_{P_n}\) equal to \(F_{P_m}\) times the flood
+polynomial of some graph? For \(m\geq 1\) and \(r\geq 0\) let
+\[
+  \Dbl(m,r)=[\,m,\;2m,\;4m,\;\dots,\;2^{r-1}m\,]
+\]
+be the list of \(r\) numbers, empty for \(r=0\), in which each entry doubles
+the previous one.
+
+\begin{theorem}[Path factorization]\label{thm:exist}
+Let \(m,n\geq 1\). There is a graph \(H\) with
+\(F_{P_n}=F_{P_m}F_H\) if and only if \(n=m\), or \((m,n)=(1,2)\), or
+\(m\geq 3\) and \(n=2^r m\) for some \(r\geq 1\).
+\end{theorem}
+
+The cofactor \(H\) is not free: it is determined up to isomorphism.
+For example, \(F_{P_{12}}=F_{P_3}F_{C_3}F_{C_6}\) (Example~\ref{ex:p12}).
+
+\begin{theorem}[The cofactor]\label{thm:graph}
+Let \(m,n\geq 1\), and let \(H\) be a graph on \(d\geq 0\) vertices. Then
+\(F_{P_n}=F_{P_m}F_H\) if and only if one of the following holds.
+\begin{enumerate}
+  \item[\textup{(a)}] \(n=m\) and \(d=0\); \(H\) is the empty graph.
+  \item[\textup{(b)}] \(m=1\), \(n=2\) and \(d=1\); \(H\) is a single vertex.
+  \item[\textup{(c)}] \(m\geq 3\), \(n=2^r m\) for some \(r\geq 1\), and \(H\)
+    is isomorphic to \(C_m\sqcup C_{2m}\sqcup\dots\sqcup C_{2^{r-1}m}\).
+\end{enumerate}
+\end{theorem}
+
+Saoub, Weselcouch, Wilhoit, and Wills proved the single doubling
+\(F_{P_{2m}}=F_{P_m}F_{C_m}\) for \(m\geq 3\) \cite[Theorem~5.3]{flood}.
+Theorem~\ref{thm:graph} says that repeated doubling is the only way a path
+polynomial factors over a shorter one.
+
+The proof has two steps. First, the two coefficients below the leading one
+recover two counts: \(\el\), the number of vertices of degree at least two,
+and \(\tr\), the number of \emph{triggers}, edges joining two vertices of
+degree two. Both counts add when flood polynomials are multiplied. For
+\(m\geq 3\) this gives \(\tr(H)=(n-3)-(m-3)=|V(H)|\). A vertex lies on at most
+two triggers, so this count is as large as it can be, and every vertex of
+\(H\) has degree two: \(H\) is a union of cycles \(C_{k_1},\dots,C_{k_s}\).
+Second, paths and cycles satisfy the same recurrence, so their flood
+polynomials have closed forms in \(a^k\pm b^k\), where \(a,b\) are the two
+roots of its characteristic equation. Writing \(t=b/a\) turns the
+factorization into
+\[
+  (1-t^m)(1+t^{k_1})\cdots(1+t^{k_s})=1-t^{n}.
+\]
+The term \(-t^m\) on the left must cancel, which forces a cycle of length
+\(m\). Then \((1-t^m)(1+t^m)=1-t^{2m}\), and the argument repeats with \(2m\).
+Section~\ref{sec:paths} gives the details, and Section~\ref{sec:prior} says
+how this relates to earlier work.
+
+For cycles the same two steps leave only the trivial factorization. The
+identity becomes \((1+t^m)\prod_i(1+t^{k_i})=1+t^n\), and the term \(t^m\) on
+the left cannot cancel.
+
+\begin{theorem}[Cycle factors]\label{thm:cycles}
+Let \(m,n\geq 3\) and let \(H\) be a graph. Then \(F_{C_n}=F_{C_m}F_H\) if and
+only if \(n=m\) and \(H\) has no vertices.
+\end{theorem}
+
+\paragraph{Question 6.1: three-vertex subgraphs.}
+Saoub, Weselcouch, Wilhoit, and Wills showed that \(F_G\) determines the number
+of vertices of degree at most one and the number of \emph{triggers}, edges
+joining two vertices of degree two, and they asked whether such results extend
+to three-element subgraphs. The answer depends on which counts one means. The
+plain induced counts are not determined. Write \(t_k(G)\) for the number of
+three-element vertex sets inducing exactly \(k\) edges, where
+\(0\leq k\leq 3\).
+
+\begin{theorem}\label{thm:triples}
+Fix \(w_0,w_1,w_2,w_3\in\mathbb R\). Suppose that
+\(\sum_{k=0}^3 w_k t_k(G)=\sum_{k=0}^3 w_k t_k(G')\) whenever \(G,G'\) are
+connected graphs on twelve vertices with \(F_G=F_{G'}\). Then
+\(w_0=w_1=w_2=w_3\).
+\end{theorem}
+
+The next coefficient does determine a count of three-vertex
+configurations, once they are restricted by degree as triggers are. Call a
+three-element vertex set \(D\)
+\begin{enumerate}
+  \item[(i)] a \emph{trigger path} if it induces a path and all three of its
+    vertices have degree two;
+  \item[(ii)] a \emph{trigger triangle} if it induces a triangle whose vertices
+    have degree two, that is, a component \(C_3\);
+  \item[(iii)] a \emph{low triangle} if it induces a triangle whose vertices
+    have degree at most three, at most one of them of degree two;
+  \item[(iv)] a \emph{low path} if it induces a path whose two ends have degree
+    two and whose middle vertex has degree three.
+\end{enumerate}
+Write \(p(G)\), \(\kappa(G)\), \(\tau(G)\), \(\pi(G)\) for their numbers,
+\(\el(G)\) for the number of vertices of degree at least two, and \(\tr(G)\)
+for the number of triggers.
+
+\begin{theorem}[The third coefficient]\label{thm:third}
+Let \(G\) have \(N\geq 3\) vertices. The coefficient of \(x^{N-3}\) in \(F_G\) is
+\[
+  \binom{\el(G)}{3}-\tr(G)\bigl(\el(G)-2\bigr)+p(G)+2\kappa(G)-\tau(G)-\pi(G).
+\]
+Hence \(F_G\) determines \(p+2\kappa-\tau-\pi\). Conversely, if real numbers
+\(w_p,w_\kappa,w_\tau,w_\pi\) satisfy
+\(w_pp(G)+w_\kappa\kappa(G)+w_\tau\tau(G)+w_\pi\pi(G)=
+w_pp(G')+w_\kappa\kappa(G')+w_\tau\tau(G')+w_\pi\pi(G')\) whenever
+\(F_G=F_{G'}\), then \((w_p,w_\kappa,w_\tau,w_\pi)\) is a multiple of
+\((1,2,-1,-1)\).
+\end{theorem}
+
+The coefficient counts three-element sets of initially dry vertices that
+contain no \emph{stuck} set, one in which every vertex has at most one
+neighbor outside it. Stuck single vertices and stuck pairs bring in \(\el\)
+and \(\tr\). Trigger paths and trigger triangles correct for sets that contain
+more than one trigger. Low triangles and low paths are the stuck triples that
+contain no smaller stuck set.
+
+\section{Three-vertex subgraphs}
+
+Saoub, Weselcouch, Wilhoit, and Wills remark that it is not known whether
+any coefficient beyond the two used for \(\el\) and \(\tr\) determines counts
+of other subgraphs \cite{flood}. Subsection~\ref{sec:plain} proves
+Theorem~\ref{thm:triples} by a construction, and Subsection~\ref{sec:third}
+proves Theorem~\ref{thm:third} by counting dry sets.
+
+\subsection{Plain counts}\label{sec:plain}
+
+Equal weights in Theorem~\ref{thm:triples}
+give a multiple of the total number of triples, which depends only on the
+number of vertices. So the theorem says that no other combination of the counts
+is determined, and in particular each individual count \(t_k\) can differ between
+connected graphs with the same flood polynomial. The construction attaches two
+leaves to every vertex of a small core graph. The leaves force the same
+starting sets for every choice of edges in the core.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=.83,every node/.style={circle,fill,inner sep=1.75pt}]
+\begin{scope}
+  \draw (0,0) node{} -- (0.65,0) node{} -- (1.3,0) node{} -- (1.95,0) node{};
+\end{scope}
+\begin{scope}[xshift=3.8cm]
+  \draw (0,0) node{} -- (0.65,0.65) node{};
+  \draw (0,0) -- (0.85,0) node{};
+  \draw (0,0) -- (0.65,-0.65) node{};
+\end{scope}
+\begin{scope}[xshift=6.65cm]
+  \draw (0,-.45) node{} -- (0,.45) node{} -- (.9,.45) node{} --
+    (.9,-.45) node{} -- cycle;
+\end{scope}
+\begin{scope}[xshift=9.7cm]
+  \draw (0,-.45) node{} -- (.45,.45) node{} -- (.9,-.45) node{} -- cycle;
+  \draw (.9,-.45) -- (1.65,-.45) node{};
+\end{scope}
+\end{tikzpicture}
+\caption{The four cores in table order. Attach two private leaves to
+each displayed vertex. The leaves must all be flooded initially, and
+in one round they flood the whole core.}
+\label{fig:cores}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:triples}]
+For each core in Figure~\ref{fig:cores}, I attach two leaves to every vertex.
+The resulting graphs are connected. A leaf can never flood unless it
+belongs to the starting set. Once the eight leaves are flooded, every
+core vertex has two flooded neighbors. The starting sets that flood
+the graph therefore consist of all eight leaves and an arbitrary
+subset of the four core vertices. This gives \(x^8(1+x)^4\) for
+each graph.
+
+The four resulting triple-count vectors are as follows.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Core & \(t_0\) & \(t_1\) & \(t_2\) & \(t_3\)\\
+\midrule
+Path & 128 & 74 & 18 & 0\\
+Star & 129 & 72 & 19 & 0\\
+Cycle & 124 & 72 & 24 & 0\\
+Triangle with a pendant vertex & 124 & 73 & 22 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+One way to obtain the entries is to count, in each twelve-vertex graph,
+the edges, the pairs of edges sharing a vertex, and the triangles. If these
+numbers are \(e,q,a\), then \(t_3=a\), \(t_2=q-3a\), and
+\(t_1=10e-2t_2-3t_3\). The remaining triples contribute to \(t_0\).
+
+Subtract the path row from each of the other rows. The first two
+differences give \(w_0-2w_1+w_2=0\) and
+\(-4w_0-2w_1+6w_2=0\). Eliminating \(w_2\) gives \(w_0=w_1\),
+hence \(w_1=w_2\). The last difference then gives \(w_3=w_2\).
+\end{proof}
+
+\subsection{The third coefficient}\label{sec:third}
+
+Reverse the point of view and count dry sets. The coefficient of
+\(x^{N-k}\) in \(F_G\) is the number of \(k\)-element sets \(D\) such that
+flooding \(V(G)\setminus D\) eventually floods everything. Call a set \(S\)
+of vertices \emph{stuck} if every vertex of \(S\) has at most one neighbor
+outside \(S\).
+
+\begin{lemma}[Stuck sets]\label{lem:stuck}
+Flooding \(V(G)\setminus D\) floods \(G\) if and only if \(D\) contains no
+nonempty stuck set.
+\end{lemma}
+
+\begin{proof}
+If \(S\subseteq D\) is stuck and no vertex of \(S\) is wet, then each vertex
+of \(S\) has at most one wet neighbor, so no vertex of \(S\) gets wet in the
+next round. By induction \(S\) stays dry forever. Conversely, the wet set grows
+until it stops changing, and when it stops, each dry vertex has at most one
+wet neighbor. So the final dry set is stuck, and it lies in \(D\). If it is
+nonempty, \(D\) contains a nonempty stuck set.
+\end{proof}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=.9,every node/.style={circle,fill,inner sep=1.75pt}]
+\tikzset{stub/.style={gray,thick}}
+\begin{scope}
+  \draw (0,0) node{} -- (0.8,0) node{} -- (1.6,0) node{};
+  \draw[stub] (0,0) -- (-0.4,-0.45);
+  \draw[stub] (1.6,0) -- (2.0,-0.45);
+\end{scope}
+\begin{scope}[xshift=3.4cm]
+  \draw (0,0) node{} -- (0.8,0) node{} -- (0.4,0.7) node{} -- cycle;
+\end{scope}
+\begin{scope}[xshift=6.0cm]
+  \draw (0,0) node{} -- (0.8,0) node{} -- (0.4,0.7) node{} -- cycle;
+  \draw[stub] (0,0) -- (-0.4,-0.45);
+  \draw[stub] (0.8,0) -- (1.2,-0.45);
+\end{scope}
+\begin{scope}[xshift=8.6cm]
+  \draw (0,0) node{} -- (0.8,0) node{} -- (1.6,0) node{};
+  \draw[stub] (0,0) -- (-0.4,-0.45);
+  \draw[stub] (0.8,0) -- (0.8,-0.55);
+  \draw[stub] (1.6,0) -- (2.0,-0.45);
+\end{scope}
+\end{tikzpicture}
+\caption{From left to right: a trigger path, a trigger triangle, a low
+triangle and a low path. Gray stubs are the edges leaving the triple, so
+every vertex has at most one neighbor outside it and each triple is stuck.
+A low triangle may also have one stub at each vertex. The first two contain
+triggers. Among triples whose vertices all have degree at least two, the last
+two are the stuck triples that contain no trigger.}
+\label{fig:configs}
+\end{figure}
+
+\begin{proof}[Proof of the formula in Theorem~\ref{thm:third}]
+By Lemma~\ref{lem:stuck} the coefficient counts the three-element sets \(D\)
+with no nonempty stuck subset. A single vertex is stuck exactly when its
+degree is at most one. Two vertices of degree at least two form a stuck pair
+exactly when they are adjacent and both have degree two, that is, when they
+form a trigger. Now let \(D\) consist of vertices of degree at least two,
+contain no trigger, and be stuck itself. Each vertex of \(D\) has a neighbor
+in \(D\), since its degree is at least two and at most one neighbor lies
+outside. So \(D\) induces a path or a triangle. For a path, the two ends have
+degree two and the middle vertex has degree at most three; it has degree
+exactly three, since otherwise the triple contains a trigger. For a triangle,
+every degree is at most three and at most one degree equals two, again
+because there is no trigger. So \(D\) is a low path or a low triangle.
+Conversely, every low path and every low triangle is stuck, because each of
+its vertices has at most one neighbor outside it
+(Figure~\ref{fig:configs}), and neither contains a trigger.
+
+A set with a vertex of degree at most one contains a stuck singleton and is
+not counted. Among the \(\binom{\el}{3}\) remaining sets, the coefficient
+counts those in none of three disjoint classes: sets containing a trigger,
+low triangles, and low paths. Hence the coefficient of \(x^{N-3}\) is
+\[
+  \binom{\el}{3}-\#\{D:\ D \text{ contains a trigger}\}-\tau-\pi,
+\]
+where \(D\) runs over three-element sets of vertices of degree at least two.
+
+It remains to count the sets \(D\) that contain a trigger. Count pairs
+(trigger, third vertex of degree at least two). There are
+\(\tr\,(\el-2)\) of them, and a set containing \(j\) triggers is counted
+\(j\) times. Two triggers inside \(D\) share a vertex. If their free ends
+are not adjacent, \(D\) is a trigger path. If they are adjacent, all three
+pairs are triggers and \(D\) is a trigger triangle. So sets with two triggers
+are exactly the trigger paths and sets with three are exactly the trigger
+triangles, and the number of sets containing a trigger is
+\(\tr(\el-2)-p-2\kappa\). Substituting gives the formula.
+\end{proof}
+
+Since \(\el\) and \(\tr\) are determined by \(F_G\) \cite{flood}, so is
+\(p+2\kappa-\tau-\pi\). The four counts are not determined separately.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=.9,every node/.style={circle,fill,inner sep=1.75pt},
+  lab/.style={draw=none,fill=none,inner sep=1pt,font=\small}]
+\begin{scope}
+  \draw (0,0) node(a1){} -- (0,1) node(a2){} -- (1,1) node(a3){} --
+    (1,0) node(a4){} -- (a1);
+  \draw (a1) -- (-1,0) node(a5){} -- (-2,0) node(a6){};
+  \node[lab,below=3pt] at (a1) {1}; \node[lab,above=3pt] at (a2) {2};
+  \node[lab,above=3pt] at (a3) {3}; \node[lab,below=3pt] at (a4) {4};
+  \node[lab,below=3pt] at (a5) {5}; \node[lab,below=3pt] at (a6) {6};
+\end{scope}
+\begin{scope}[xshift=5.2cm]
+  \draw (0,0) node(b1){} -- (0.9,0.6) node(b2){} -- (0.9,-0.6) node(b3){} -- (b1);
+  \draw (b1) -- (-1,0) node(b4){} -- (-2,0) node(b5){} -- (-3,0) node(b6){};
+  \node[lab,below=3pt] at (b1) {1}; \node[lab,above=3pt] at (b2) {2};
+  \node[lab,below=3pt] at (b3) {3}; \node[lab,below=3pt] at (b4) {4};
+  \node[lab,below=3pt] at (b5) {5}; \node[lab,below=3pt] at (b6) {6};
+\end{scope}
+\end{tikzpicture}
+\caption{A \(4\)-cycle with a tail of two edges, and a triangle with a tail
+of three edges. Both have flood polynomial \(x^6+5x^5+8x^4+2x^3\).}
+\label{fig:tails}
+\end{figure}
+
+\begin{proof}[Proof of the converse in Theorem~\ref{thm:third}]
+The converse ranges over all finite graphs, and three pairs of graphs with
+equal flood polynomials suffice; the last pair contains a disconnected graph.
+The complete graph \(K_4\) and \(K_4\) minus an edge both have flood
+polynomial \(x^4+4x^3+6x^2\), since in both graphs every pair of vertices
+floods. The second pair is drawn in Figure~\ref{fig:tails}. In each graph the
+leaf \(6\) lies in every flooding set, and every set of five vertices
+containing it floods. Checking the subsets of \(\{1,\dots,5\}\) gives \(8\) flooding
+sets of size four and \(2\) of size three in both graphs. The two of size three
+are \(\{1,3,6\}\) and \(\{2,4,6\}\) on the left, and \(\{2,4,6\}\) and
+\(\{3,4,6\}\) on the right. Finally, the path recurrence of \cite{flood} gives
+\(F_{P_6}=x^6+4x^5+3x^4=(x^3+x^2)(x^3+3x^2)=F_{P_3}F_{C_3}\), and \(F\) is
+multiplicative on disjoint unions, so \(F_{P_6}=F_{P_3\sqcup C_3}\). The
+counts \((p,\kappa,\tau,\pi)\) are
+\[
+  \begin{array}{lll}
+    K_4:\ (0,0,4,0), & \text{4-cycle with tail}:\ (1,0,0,3), & P_6:\ (2,0,0,0),\\
+    K_4-e:\ (0,0,2,2), & \text{triangle with tail}:\ (0,0,0,2), &
+      P_3\sqcup C_3:\ (0,1,0,0).
+  \end{array}
+\]
+The three differences give \(w_\tau=w_\pi\), \(w_p=-w_\pi\) and
+\(2w_p=w_\kappa\), so the weights are \(w_p(1,2,-1,-1)\).
+\end{proof}
+
+\begin{proposition}[Coefficients are local]\label{prop:local}
+Let \(G\) have \(N\) vertices and let \(0\leq k\leq N\). The coefficient of
+\(x^{N-k}\) in \(F_G\) is the number of \(k\)-element sets \(D\) such that
+flooding \(V(G)\setminus D\) floods \(G\). Whether a set \(D\) counts depends
+only on the graph induced on \(D\) and on the degrees of its vertices, each
+capped at \(k+1\).
+\end{proposition}
+
+\begin{proof}
+The first statement is the bijection \(S\mapsto V(G)\setminus S\) between
+starting sets of size \(N-k\) and dry sets of size \(k\). By
+Lemma~\ref{lem:stuck}, \(D\) counts when no nonempty \(S\subseteq D\) is
+stuck. A vertex \(v\) of \(S\) has at most one neighbor outside \(S\) exactly
+when \(\deg_G(v)\leq\deg_{G[S]}(v)+1\), and the right side is at most \(k\). A
+degree of \(k+1\) or more fails this test for every \(S\), whatever its exact
+value.
+\end{proof}
+
+So every coefficient is a weighted count of small configurations. What
+Theorem~\ref{thm:third} adds for \(k=3\) is that, after the two known
+invariants are removed, only four kinds of configuration remain, and only one
+combination of them is determined.
+
+\section{Path factorizations}\label{sec:paths}
+
+\subsection{Conventions and an example}
+
+From \cite{flood} I use that \(F\) is multiplicative on disjoint unions and
+invariant under isomorphism, and that for paths and cycles
+\begin{align}
+  F_{P_1}&=x,\quad F_{P_2}=x^2,\quad
+  F_{P_{n+2}}=x\,F_{P_{n+1}}+x\,F_{P_n}\quad(n\geq 1),
+  \label{eq:path-rec}\\
+  F_{C_3}&=x^3+3x^2,\quad F_{C_4}=x^4+4x^3+2x^2,\quad
+  F_{C_{n+2}}=x\,F_{C_{n+1}}+x\,F_{C_n}\quad(n\geq 3).
+  \label{eq:cycle-rec}
+\end{align}
+For example, \(F_{P_3}=x^3+x^2\) and \(F_{P_4}=x^4+2x^3\).
+A graph on \(N\) vertices has \(F\) monic of degree \(N\), since the whole
+vertex set floods and nothing larger is a subset.
+
+For a list \(\mathbf k=[k_1,\dots,k_s]\) of positive integers write
+\[
+  \Phis_{\mathbf k}(t)=\prod_{i=1}^{s}\bigl(1+t^{k_i}\bigr)\in\Z[t],
+\]
+and, when every \(k_i\geq 3\),
+\(C_{\mathbf k}=C_{k_1}\sqcup\dots\sqcup C_{k_s}\). The empty list gives
+\(\Phis=1\) and the empty graph.
+In the statements below, a cofactor \(H\) is a graph on \(d\) vertices, and
+\(d=n-m\) whenever \(F_{P_n}=F_{P_m}F_H\), because degrees add.
+
+\begin{example}\label{ex:p12}
+Take \(m=3\) and \(n=12=3\cdot 2^2\), so \(r=2\) and \(H=C_3\sqcup C_6\) on
+\(9=12-3\) vertices. From the recurrences,
+\[
+  F_{P_6}=x^6+4x^5+3x^4=(x^3+x^2)(x^3+3x^2)=F_{P_3}F_{C_3},
+\]
+which is the first doubling, and with \(F_{C_6}=x^6+6x^5+9x^4+2x^3\),
+\[
+  F_{P_{12}}=x^{12}+10x^{11}+36x^{10}+56x^9+35x^8+6x^7=F_{P_6}\,F_{C_6}.
+\]
+The two steps of the proof see this as follows. Recall that \(\el(G)\) is
+the number of vertices of degree at least two and \(\tr(G)\) the number of
+edges joining two vertices of degree two. Section~\ref{sec:graph} shows that
+both counts add under products. The pairs \((\el,\tr)\) are \((10,9)\) for
+\(P_{12}\) and \((1,0)\), \((3,3)\), \((6,6)\) for \(P_3\), \(C_3\), \(C_6\), and
+they add up.
+So for any cofactor \(H\) of \(P_{12}\) over \(P_3\), \(\tr(H)=9-0=9=|V(H)|\),
+which forces \(H\) to be 2-regular. The substitution of
+Section~\ref{sec:subst} then turns the factorization into
+\[
+  (1-t^3)(1+t^3)(1+t^6)=(1-t^6)(1+t^6)=1-t^{12},
+\]
+and no other list of cycle lengths works. The coefficient of \(t^3\) in
+\(\Phis_{\mathbf k}\) is the number of cycles of length \(3\), since every
+length is at least \(3\). Multiplying by \(1-t^3\) lowers it by one, and
+\(1-t^{12}\) has no \(t^3\) term, so exactly one cycle has length \(3\).
+Cancelling \((1-t^3)(1+t^3)=1-t^6\) leaves \((1-t^6)\Phis_{\mathbf k'}=1-t^{12}\)
+for the remaining lengths, so \(\Phis_{\mathbf k'}=1+t^6\). Evaluating at
+\(t=1\) gives \(2^{s'}=2\), where \(s'\) is the number of remaining cycles, so
+the remaining cycle is \(C_6\). For instance \(C_9\) alone would need
+\((1-t^3)(1+t^9)=1-t^{12}\), which fails.
+\end{example}
+
+\subsection{Graph constraints}\label{sec:graph}
+
+Let \(G\) have \(N\) vertices. Let \(\Low(G)\) be the set of vertices of degree
+at most one. Such a vertex can never be flooded by its neighbors, so it
+lies in every flooding set. Put \(\el(G)=N-|\Low(G)|\), and let
+\(\tr(G)\) be the number of edges joining two vertices that both have degree
+exactly two. These edges are the \emph{triggers} of \cite{flood}. For \(N\geq 2\),
+\cite{flood} gives
+\begin{equation}\label{eq:top-coeffs}
+  F_G=x^N+\el(G)\,x^{N-1}+c_G\,x^{N-2}+\cdots,
+  \qquad 2c_G=\el(G)\bigl(\el(G)-1\bigr)-2\,\tr(G).
+\end{equation}
+For \(n\geq 3\) the interior vertices of \(P_n\) are the vertices of degree
+two, and consecutive interior vertices span the triggers, so
+\begin{equation}\label{eq:path-counts}
+  \el(P_n)=n-2\quad(n\geq 2),\qquad \tr(P_n)=n-3\quad(n\geq 3).
+\end{equation}
+
+\begin{lemma}[Counts are additive]\label{lem:additive}
+If \(F_C=F_AF_B\) and each of \(A,B,C\) has at least two vertices, then
+\(\el(C)=\el(A)+\el(B)\) and \(\tr(C)=\tr(A)+\tr(B)\).
+\end{lemma}
+
+\begin{proof}
+Reverse the polynomials, so that \(F_G^{\mathrm{rev}}=x^NF_G(1/x)=
+1+e_Gx+c_Gx^2+\cdots\) with \(e_G=\el(G)\). Reversal is multiplicative, so
+\(e_C=e_A+e_B\) and \(c_C=c_A+c_B+e_Ae_B\). Now \eqref{eq:top-coeffs} gives
+\[
+  2c_C=e_C(e_C-1)-2\tr(C)
+  \quad\text{and}\quad
+  2c_C=e_A(e_A-1)+e_B(e_B-1)+2e_Ae_B-2\tr(A)-2\tr(B).
+\]
+Since \((e_A+e_B)(e_A+e_B-1)=e_A(e_A-1)+e_B(e_B-1)+2e_Ae_B\), comparing the two
+expressions gives \(\tr(C)=\tr(A)+\tr(B)\).
+\end{proof}
+
+Let \(T(G)\) be the graph on \(V(G)\) whose edges are the triggers of \(G\).
+A vertex of \(G\) whose degree is not two is isolated in \(T(G)\), and every vertex has
+degree at most two in \(T(G)\).
+
+\begin{lemma}\label{lem:trig-count}
+If \(\tr(G)=|V(G)|\), then every vertex of \(G\) has degree exactly two.
+\end{lemma}
+
+\begin{proof}
+The degrees in \(T(G)\) are at most two and sum to \(2\tr(G)=2|V(G)|\), so
+each equals two. A vertex with positive degree in \(T(G)\) has degree two in \(G\).
+\end{proof}
+
+\begin{proposition}[The cofactor is 2-regular]\label{prop:regular}
+If \(m\geq 3\), \(d\geq 2\) and \(F_{P_n}=F_{P_m}F_H\), then every vertex of
+\(H\) has degree exactly two. Hence \(H\cong C_{\mathbf k}\) for a list
+\(\mathbf k\) of integers \(k_i\geq 3\) in nondecreasing order, with
+\(\sum_ik_i=d\).
+\end{proposition}
+
+\begin{proof}
+Since \(n=m+d\), the graphs \(P_m,H,P_n\) all have at least two vertices, and
+\(n\geq 3\). Lemma~\ref{lem:additive} and \eqref{eq:path-counts} give
+\(n-3=(m-3)+\tr(H)\), so \(\tr(H)=n-m=d\), and Lemma~\ref{lem:trig-count}
+applies. Each component of a graph in which every vertex has degree two is a
+cycle, and the components can be listed in nondecreasing order of length.
+\end{proof}
+
+\subsection{The small cases}
+
+Two situations escape this argument: the cofactor has at most one vertex, or
+the path \(P_m\) has at most two vertices, where \(F_{P_m}=x^m\) and
+\eqref{eq:path-counts} for \(P_m\) is not available. In the second case
+\(F_H\) has the same top coefficients as \(F_{P_n}\). This forces
+\(|\Low(H)|\leq 1\) and \(\tr(H)=\el(H)-1\) (proof of
+Lemma~\ref{lem:small-m}), and Lemma~\ref{lem:obstruction} shows that no graph
+satisfies both.
+
+\begin{lemma}[Cofactor with at most one vertex]\label{lem:small-d}
+Suppose \(F_{P_n}=F_{P_m}F_H\) with \(m\geq 1\) and \(d\leq 1\). Then \(n=m\),
+or \((m,n)=(1,2)\).
+\end{lemma}
+
+\begin{proof}
+If \(d=0\) then \(n=m\). If \(d=1\), then \(F_H=x\) and \(n=m+1\). For \(m=1\)
+this is \((1,2)\), which occurs because \(F_{P_2}=x^2=F_{P_1}\cdot x\). For
+\(m\geq 2\) write \(m=j+1\). By \eqref{eq:path-rec},
+\(F_{P_{m+1}}=xF_{P_m}+xF_{P_{j}}\), so \(F_{P_{m+1}}=xF_{P_m}\) would force
+\(xF_{P_j}=0\), which is impossible because \(F_{P_j}\) is monic.
+\end{proof}
+
+\begin{lemma}\label{lem:obstruction}
+If \(G\) is a graph with \(|\Low(G)|\leq 1\), then \(\tr(G)\neq\el(G)-1\).
+\end{lemma}
+
+\begin{proof}
+Let \(N=|V(G)|\) and suppose \(\tr(G)=\el(G)-1=N-|\Low(G)|-1\).
+
+Suppose first that some vertex \(v\) has degree at least three, and let
+\(S=V(G)\setminus(\Low(G)\cup\{v\})\), so \(|S|=\tr(G)\). Only vertices of \(S\)
+can have positive degree in \(T(G)\), so
+\[
+  2\tr(G)=\sum_{w\in S}\deg_{T(G)}(w)\leq 2|S|=2\tr(G).
+\]
+Equality holds, so \(\deg_{T(G)}(w)=2\) for every \(w\in S\). The vertex \(v\)
+has at least three neighbors and at most one lies in \(\Low(G)\), so \(v\) has
+a neighbor \(u\in S\). Since \(\deg_{T(G)}(u)=2\), every edge of \(G\) at
+\(u\) is a trigger. In particular \(uv\) is a trigger, which requires
+\(\deg_G(v)=2\), contrary to the choice of \(v\).
+
+Otherwise every vertex has degree at most two. Let \(A_i\) be the set of
+vertices of degree \(i\). Then \(A_0\cup A_1=\Low(G)\), so \(|A_1|\leq 1\).
+The degree sum \(|A_1|+2|A_2|=2|E(G)|\) is even, so \(A_1=\varnothing\). Hence
+every edge joins two vertices of degree two, \(\tr(G)=|E(G)|=|A_2|\), and
+\(|A_2|=N-|\Low(G)|=\el(G)\). This contradicts \(\tr(G)=\el(G)-1\).
+\end{proof}
+
+\begin{lemma}[Paths with one or two vertices]\label{lem:small-m}
+If \(m\in\{1,2\}\) and \(n\geq 3\), there is no graph \(H\) with
+\(F_{P_n}=F_{P_m}F_H\).
+\end{lemma}
+
+\begin{proof}
+Suppose \(H\) exists with \(d\) vertices, so \(n=m+d\). If \(d\leq 1\),
+Lemma~\ref{lem:small-d} gives \(n\leq 2\), which is excluded. So \(d\geq 2\).
+Since \(F_{P_m}=x^m\), the factorization reads \(F_{P_n}=x^mF_H\). Multiplying by a power
+of \(x\) does not change the reversed polynomial, so \(F_{P_n}\) and \(F_H\)
+have the same reversal. Comparing its first two nonconstant coefficients and
+using \eqref{eq:top-coeffs} and \eqref{eq:path-counts},
+\[
+  \el(H)=\el(P_n)=n-2,\qquad \tr(H)=\tr(P_n)=n-3.
+\]
+Hence \(|\Low(H)|=d-\el(H)=d-(n-2)=2-m\leq 1\) and
+\(\tr(H)=\el(H)-1\), contradicting Lemma~\ref{lem:obstruction}.
+\end{proof}
+
+\subsection{The rational substitution}\label{sec:subst}
+
+The recurrences \eqref{eq:path-rec} and \eqref{eq:cycle-rec} share the
+characteristic equation \(z^2=xz+x\). If \(a,b\) are its two roots, so that
+\(a+b=x\) and \(ab=-x\), then path and cycle polynomials have closed forms in
+\(a^k-b^k\) and \(a^k+b^k\). Writing \(b=ta\) turns these into
+\(a^k(1-t^k)\) and \(a^k(1+t^k)\), and a product of flood polynomials into a
+product of such binomials.
+
+\begin{lemma}\label{lem:binet}
+Let \(a,b,x\) in a field satisfy \(a+b=x\) and \(ab=-x\). Evaluating at \(x\),
+\[
+  (a-b)\,F_{P_n}(x)=x\,(a^n-b^n)\quad(n\geq 1),\qquad
+  F_{C_k}(x)=a^k+b^k\quad(k\geq 3).
+\]
+\end{lemma}
+
+\begin{proof}
+From \(a^2=xa+x\) I get \(a^{j+2}=xa^{j+1}+xa^{j}\), and likewise for \(b\), so
+\(a^j-b^j\) and \(a^j+b^j\) satisfy the recurrence
+\(u_{j+2}=xu_{j+1}+xu_j\). The paths satisfy it by \eqref{eq:path-rec}. At
+\(n=1\) the claim reads \((a-b)x=x(a-b)\). At \(n=2\) it reads
+\((a-b)x^2=x(a-b)(a+b)\), which holds because \(a+b=x\). Strong induction
+gives the first formula. For cycles, the recurrence \eqref{eq:cycle-rec} starts
+at \(k=5\), and
+\begin{align*}
+  a^3+b^3&=(a+b)^3-3ab(a+b)=x^3+3x^2,\\
+  a^4+b^4&=(a+b)^4-4ab(a+b)^2+2(ab)^2=x^4+4x^3+2x^2
+\end{align*}
+cover \(k=3,4\). Induction handles \(k\geq 5\).
+\end{proof}
+
+To choose \(a,b,x\) concretely, let \(t\) be an indeterminate and impose
+\(b=ta\). Then \(ab=-(a+b)\) reads \(ta^2=-(1+t)a\), so
+\(a=-(1+t)/t\) and \(x=a+b=(1+t)a\). So work in \(K=\Q(t)\) with
+\[
+  a=-\frac{1+t}{t},\qquad b=ta=-(1+t),\qquad x=a+b=-\frac{(1+t)^2}{t}.
+\]
+Then \(ab=ta^2=(1+t)^2/t=-x\), so Lemma~\ref{lem:binet} applies, and since
+\(b=ta\),
+\begin{equation}\label{eq:scaled}
+  (a-b)\,F_{P_k}(x)=x\,a^k\,(1-t^k),\qquad
+  F_{C_k}(x)=a^k\,(1+t^k).
+\end{equation}
+
+Identities proved after this substitution are identities in \(\Q(t)\). To
+return to polynomials in \(t\), and to polynomials in \(x\), the
+substitutions must be injective.
+
+\begin{lemma}\label{lem:inj}
+The elements \(t\) and \(x\) of \(\Q(t)\) are transcendental over \(\Q\).
+Hence the substitutions \(\Z[z]\to\Q(t)\) sending \(z\) to \(t\), and \(z\) to
+\(x\), are injective.
+\end{lemma}
+
+\begin{proof}
+The element \(t\) is transcendental because \(\Q(t)\) is a rational function
+field. Since \(xt=-(1+t)^2\), \(t\) is a root of the monic polynomial
+\(z^2+(x+2)z+1\) over \(\Q(x)\). If \(x\) were algebraic over \(\Q\), then \(t\)
+would be algebraic over \(\Q\). A polynomial that vanishes at a transcendental
+element is zero, which gives injectivity.
+\end{proof}
+
+\begin{proposition}\label{prop:equation}
+Let \(m,n\geq 1\), let \(\mathbf k\) be a list of integers \(\geq 3\), and
+suppose \(n=m+\sum_ik_i\). Then
+\[
+  F_{P_n}=F_{P_m}\cdot\prod_iF_{C_{k_i}}
+  \quad\Longleftrightarrow\quad
+  (1-t^m)\,\Phis_{\mathbf k}(t)=1-t^{n}\ \text{ in }\Z[t].
+\]
+\end{proposition}
+
+\begin{proof}
+Put \(\sigma=\sum_ik_i\). By \eqref{eq:scaled},
+\[
+  (a-b)\,F_{P_m}(x)\prod_iF_{C_{k_i}}(x)
+    = x a^m(1-t^m)\cdot a^{\sigma}\prod_i(1+t^{k_i})
+    = x a^{n}\,(1-t^m)\,\Phis_{\mathbf k}(t),
+\]
+while \((a-b)F_{P_n}(x)=xa^n(1-t^n)\). Here \(x\neq 0\), \(a\neq 0\) and
+\(a-b=a(1-t)\neq 0\). If the flood polynomials agree, the left sides agree, and
+cancelling \(xa^n\) gives the identity in \(\Q(t)\). It holds in \(\Z[t]\) by
+injectivity in \(t\). Conversely, if the identity holds, then the two sides of
+the flood-polynomial equation, multiplied by \(a-b\), agree at \(x\).
+Cancelling \(a-b\) and using injectivity in \(x\) gives the equation.
+\end{proof}
+
+\subsection{Doubling and the least exponent}
+
+Doubling telescopes, and this gives sufficiency.
+
+\begin{lemma}[Doubling]\label{lem:doubling}
+For all \(m\geq 1\) and \(r\geq 0\),
+\((1-t^m)\,\Phis_{\Dbl(m,r)}(t)=1-t^{m2^r}\).
+\end{lemma}
+
+\begin{proof}
+Induct on \(r\), for all \(m\) at once. For \(r=0\) both sides are \(1-t^m\).
+Since the list \(\Dbl(m,r+1)\) is \(m\) followed by \(\Dbl(2m,r)\),
+\[
+  (1-t^m)\Phis_{\Dbl(m,r+1)}
+    =(1-t^m)(1+t^m)\,\Phis_{\Dbl(2m,r)}
+    =(1-t^{2m})\,\Phis_{\Dbl(2m,r)}
+    =1-t^{2m\cdot 2^r},
+\]
+by the induction hypothesis for \(2m\).
+\end{proof}
+
+Necessity is the converse, and the heart of it is the smallest exponent. Call
+\(\mathbf k=[k_1,\dots,k_s]\) \emph{sorted} if \(k_1\leq\dots\leq k_s\).
+
+\begin{lemma}[Least exponent]\label{lem:first}
+Let \(m,n\geq 1\) and let \(\mathbf k=[k_1,\dots,k_s]\) be sorted with
+\(s\geq 1\) and \(k_i\geq 1\). If \((1-t^m)\Phis_{\mathbf k}(t)=1-t^n\), then
+\(k_1=m\).
+\end{lemma}
+
+\begin{proof}
+Comparing degrees gives \(n=m+\sum_ik_i>m\). Write
+\(\Phis_{\mathbf k}=\sum_{j\geq 0}\varphi_j t^j\). Every factor is
+\(1+t^{k_i}\) with \(k_i\geq k_1\), and all coefficients are nonnegative, so
+\(\varphi_0=1\), \(\varphi_j=0\) for \(0<j<k_1\), and \(\varphi_{k_1}\geq 1\).
+Let \(j=\min(m,k_1)\). Since \(0<j\leq m<n\), the right side \(1-t^n\) has
+no \(t^j\) term. If \(k_1<m\), the coefficient of \(t^{k_1}\) on the left is
+\(\varphi_{k_1}\geq 1\), because \(-t^m\Phis_{\mathbf k}\) has no term below
+\(t^m\). If \(m<k_1\), the coefficient of \(t^m\) on the left is
+\(\varphi_m-\varphi_0=-1\). Both cases are impossible, so \(k_1=m\).
+\end{proof}
+
+\begin{proposition}\label{thm:classify}
+Let \(m,n\geq 1\), and let \(\mathbf k\) be a sorted list of positive integers
+with \((1-t^m)\Phis_{\mathbf k}(t)=1-t^n\). Then there is \(r\geq 0\) with
+\(n=m2^r\) and \(\mathbf k=\Dbl(m,r)\).
+\end{proposition}
+
+\begin{proof}
+Induct on the length of \(\mathbf k\), for all \(m\) at once. If
+\(\mathbf k=[\,]\), the identity reads \(1-t^m=1-t^n\), so \(n=m\) and \(r=0\).
+Otherwise let \(\mathbf k'\) be the list after the first entry \(k_1\).
+Then \(k_1=m\) by Lemma~\ref{lem:first}, and
+\[
+  1-t^n=(1-t^m)(1+t^m)\,\Phis_{\mathbf k'}=(1-t^{2m})\,\Phis_{\mathbf k'}.
+\]
+The tail \(\mathbf k'\) is sorted, so the induction hypothesis for \(2m\) gives
+\(r'\) with \(n=2m\cdot 2^{r'}\) and \(\mathbf k'=\Dbl(2m,r')\). Then
+\(\mathbf k=\Dbl(m,r'+1)\) and \(n=m2^{r'+1}\).
+\end{proof}
+
+\subsection{Proof of the two classification theorems}
+
+\begin{proof}[Proof of Theorem~\ref{thm:graph}, sufficiency]
+In case (a), \(F_H=1\) and \(n=m\). In case (b),
+\(F_{P_2}=x^2=F_{P_1}\cdot x\). In case (c), let \(\mathbf k=\Dbl(m,r)\).
+Every entry is at least \(m\geq 3\), and
+\(\sum_ik_i=m(1+2+\dots+2^{r-1})=m(2^r-1)\), so \(n=m+\sum_ik_i\).
+Lemma~\ref{lem:doubling} gives \((1-t^m)\Phis_{\mathbf k}=1-t^n\), and
+Proposition~\ref{prop:equation} turns this into
+\(F_{P_n}=F_{P_m}\prod_iF_{C_{k_i}}\). By multiplicativity and isomorphism
+invariance the product is \(F_{C_{\mathbf k}}=F_H\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:graph}, necessity]
+Assume \(F_{P_n}=F_{P_m}F_H\), so \(n=m+d\). If \(d\leq 1\),
+Lemma~\ref{lem:small-d} gives either \(n=m\), so \(d=0\) and case (a) holds,
+or \((m,n)=(1,2)\), so \(d=1\) and case (b) holds. If \(d\geq 2\) and
+\(m\in\{1,2\}\), then \(n\geq 3\), and Lemma~\ref{lem:small-m} says that no
+\(H\) exists.
+
+In the main case \(d\geq 2\) and \(m\geq 3\). The trigger counts add, so
+\(\tr(H)=\tr(P_n)-\tr(P_m)=d\), and Proposition~\ref{prop:regular} gives
+\(H\cong C_{\mathbf k}\) for a nondecreasing list \(\mathbf k\) of integers
+\(k_i\geq 3\) with \(n=m+\sum_ik_i\). By Proposition~\ref{prop:equation}
+the factorization becomes
+\[
+  (1-t^m)(1+t^{k_1})\cdots(1+t^{k_s})=1-t^n.
+\]
+The term \(-t^m\) cancels only if \(k_1=m\) (Lemma~\ref{lem:first}). Then
+\((1-t^m)(1+t^m)=1-t^{2m}\), and the same argument applies to \(2m\) and the
+rest of the list. Proposition~\ref{thm:classify} records the outcome:
+\(n=m2^r\) and \(\mathbf k=\Dbl(m,r)\) for some \(r\geq 0\). Since
+\(d\geq 2\), \(r\geq 1\), and case (c) holds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exist}]
+If \(H\) exists, the numerical conditions follow from Theorem~\ref{thm:graph}.
+Conversely, take \(H\) to be the empty graph, a single vertex, or
+\(C_m\sqcup\dots\sqcup C_{2^{r-1}m}\) with its vertices labeled
+\(0,\dots,d-1\).
+\end{proof}
+
+\subsection{Cycle factors}
+
+The same two steps prove Theorem~\ref{thm:cycles}. Every vertex of \(C_k\) has
+degree two, so \(\el(C_k)=\tr(C_k)=k\).
+
+\begin{proof}[Proof of Theorem~\ref{thm:cycles}]
+If \(n=m\) and \(H\) is empty, the identity holds. Conversely, suppose
+\(F_{C_n}=F_{C_m}F_H\) with \(H\) on \(d\) vertices, so that \(n=m+d\). If
+\(d=0\), then \(n=m\). If \(d=1\), then \(F_H=x\), and comparing the
+coefficients of \(x^{n-1}\) gives \(\el(C_n)=\el(C_m)\), that is \(n=m\),
+which is impossible. If \(d\geq 2\), Lemma~\ref{lem:additive} gives
+\(\tr(H)=n-m=d\), so \(H\) is 2-regular by Lemma~\ref{lem:trig-count}. As
+in the proof of Proposition~\ref{prop:regular},
+\(H\cong C_{\mathbf k}\) for a list \(\mathbf k\) of integers \(k_i\geq 3\)
+with \(\sum_ik_i=d\). Evaluating at \(x=-(1+t)^2/t\) as in
+Section~\ref{sec:subst}, where \(F_{C_k}(x)=a^k(1+t^k)\), and cancelling
+\(a^n\) gives \((1+t^m)\Phis_{\mathbf k}(t)=1+t^n\) in \(\Z[t]\), by
+injectivity in \(t\). The coefficients of \(\Phis_{\mathbf k}\) are
+nonnegative with constant term \(1\), so the coefficient of \(t^m\) on the
+left is at least \(1\). On the right it is \(0\), because \(0<m<n\). This
+contradiction finishes the proof.
+\end{proof}
+
+\section{Relation to earlier work}\label{sec:prior}
+
+Questions 6.1 and 6.2 come from the preprint \cite{flood} of Saoub,
+Weselcouch, Wilhoit, and Wills. Its Theorem~5.3 proves
+\(F_{P_{2n}}=F_{P_n}F_{C_n}\) for \(n\geq 3\). This is the case \(r=1\) of
+Theorem~\ref{thm:graph}(c), with \(n\) there playing the role of \(m\) here.
+Section~6 of the preprint then asks for the general pattern and gives
+\((m,n)=(3,9)\) as an example in which no graph \(H\) exists. This agrees with
+Theorem~\ref{thm:exist}, because \(9/3=3\) is not a power of two. I do not know
+of an earlier treatment of Question 6.2 beyond the single doubling in
+Theorem~5.3. For Question 6.1, Section~3.1 of the preprint obtains the
+number of vertices of degree at most one and the number of triggers from the
+two coefficients below the leading one; Theorem~\ref{thm:third} continues
+this by one coefficient.
+
+Beaton, Brown, and Cameron \cite{beaton} and Ng \cite{ng} study independence
+polynomials of paths and cycles. The proof above uses no result from either
+paper, but the two polynomials are directly linked.
+
+\begin{proposition}\label{prop:indep}
+If every vertex of \(G\) has degree at most two, then flooding
+\(V(G)\setminus D\) floods \(G\) if and only if \(D\) is an independent set of
+vertices of degree two. Hence the reversed flood polynomial
+\(z^{N}F_G(1/z)\) is the independence polynomial of the subgraph induced on
+the vertices of degree two.
+\end{proposition}
+
+\begin{proof}
+A vertex of degree at most one is a stuck singleton, and two adjacent
+vertices of degree two form a stuck pair. If \(D\) is an independent set of
+vertices of degree two, every vertex of a subset \(S\subseteq D\) has both
+neighbors outside \(S\), so no nonempty subset is stuck. Apply
+Lemma~\ref{lem:stuck} and Proposition~\ref{prop:local}.
+\end{proof}
+
+So the reversed flood polynomial of \(C_j\) is the independence polynomial of
+\(C_j\), and for \(n\geq 2\) that of \(P_n\) is the independence polynomial of
+\(P_{n-2}\), the path of interior vertices. Questions about flood polynomials
+of paths and cycles are therefore questions about independence polynomials of
+paths and cycles. I have not compared my argument with the proofs in
+\cite{beaton,ng}.
+
+The step specific to flooding is the first one. The flood
+coefficients force the cofactor to be 2-regular (Proposition~\ref{prop:regular}),
+so it is a union of cycles. After that, the substitution of
+Section~\ref{sec:subst} and the least-exponent argument determine the cycle
+lengths, and I prove both from scratch.
+
+\section{Open questions}
+
+Theorem~\ref{thm:third} and Proposition~\ref{prop:local} suggest asking which
+configuration counts the next coefficients determine. For four-vertex sets
+the stuck subsets are more varied, and I do not know whether the answer is
+again a single signed count after the known invariants are removed. Path
+factorizations also invite the reverse question, for which graphs \(G\) there
+are \(m\geq 3\) and a nonempty graph \(H\) with \(F_G=F_{P_m}F_H\).
+Questions 6.3 and 6.4 of the preprint, which ask which polynomials are flood
+polynomials and whether chainsaw and broken chainsaw graphs satisfy
+recursions, remain open and are not treated here.
+
+\section{Lean verification}\label{sec:lean}
+
+I formalized all numbered results in Lean~4 with Mathlib, in the \texttt{lean}
+directory of the repository
+\url{https://github.com/KoksalBerkay/flood-polynomial}, release
+\texttt{v1.0.0}, archived at
+\href{https://doi.org/10.5281/zenodo.24873142}{doi:10.5281/zenodo.24873142}, with a pinned toolchain (Lean 4.31.0). Running
+\texttt{lean/check.sh} builds the library and checks that each of the 45
+declarations listed in \texttt{lean/AxiomAudit.lean} depends only on
+\lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}. All names below
+are in the namespace \lean{FloodPolynomial}.
+
+In Lean a graph is \lean{SimpleGraph (Fin d)} for some \(d\), so the statements
+hold up to relabeling, and \(m,n\) are assumed positive. Condition (c) of
+Theorem~\ref{thm:graph} is stated with a graph isomorphism from
+\lean{cycleUnion (doublingLengths m r)} to \(H\). The flood polynomial defined in
+the Lean development is shown equal to that of the adapted source modules
+(\lean{floods_iff_source}, \lean{floodPolynomial_eq_source}), which supply
+multiplicativity, isomorphism invariance, the recurrences
+\eqref{eq:path-rec}--\eqref{eq:cycle-rec}, and the coefficient formulas
+\eqref{eq:top-coeffs}. The values \eqref{eq:path-counts} are derived in Lean
+from the path recurrence, not by counting vertices.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.44\textwidth}
+  >{\raggedright\arraybackslash}p{.5\textwidth}@{}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Theorem~\ref{thm:exist} & \lean{pathFactor_classification}\\
+Theorem~\ref{thm:graph} & \lean{pathFactor_graph_characterization}, from
+  \lean{pathFactor_structure} and \lean{pathFactor_of_normal_form}\\
+Theorem~\ref{thm:cycles} & \lean{cycleFactor_characterization}, using
+  \lean{eligible_cycle}, \lean{triggers_cycle}, \lean{cycle_cycle_equation},
+  \lean{one_add_mul_cycleFactors_ne}\\
+Theorem~\ref{thm:triples} & \lean{tripleCounts_eq},
+  \lean{exampleGraph_connected}, \lean{exampleGraph_equal_floodPolynomial},
+  \lean{weights_of_invariant_triple_statistic}\\
+Theorem~\ref{thm:third}, formula & \lean{coeff_card_sub_three}, using
+  \lean{triple_identity} and \lean{TripleAbstract.identity_capped}\\
+Theorem~\ref{thm:third}, \(p+2\kappa-\tau-\pi\) determined &
+  \lean{tripleSignature_eq_of_floodPolynomial_eq}\\
+Theorem~\ref{thm:third}, converse & \lean{signature_weights}, with
+  \lean{floodPolynomial_completeFour_eq}, \lean{floodPolynomial_sixA_eq},
+  \lean{floodPolynomial_pathSix_eq}\\
+\midrule
+Lemma~\ref{lem:stuck} & \lean{floods_iff_no_stuck}\\
+Proposition~\ref{prop:local} & \lean{floodCount_card_sub}, \lean{floodsCompl_local}\\
+Monic of degree \(N\); \(n=m+d\) & \lean{floodPolynomial_coeff_card},
+  \lean{floodPolynomial_natDegree}, \lean{order_of_path_factor}\\
+Coefficients \eqref{eq:top-coeffs} & \lean{reverse_coeff_one},
+  \lean{twice_reverse_coeff_two}\\
+Values \eqref{eq:path-counts} & \lean{eligible_path}, \lean{triggers_path}\\
+Lemma~\ref{lem:additive} & \lean{counts_of_floodPolynomial_product}\\
+Lemma~\ref{lem:trig-count} & \lean{two_regular_of_trigger_count}\\
+Proposition~\ref{prop:regular} & \lean{two_regular_of_path_factor},
+  \lean{exists_sorted_cycleUnion}, \lean{cycleUnion_perm}\\
+Lemma~\ref{lem:small-d} & \lean{path_factor_of_order_le_one}\\
+Lemma~\ref{lem:obstruction} & \lean{triggers_ne_eligible_sub_one}\\
+Lemma~\ref{lem:small-m} & \lean{not_hasPathFactor_small}\\
+Lemma~\ref{lem:binet} & \lean{eval_path_roots}, \lean{eval_cycle_roots}\\
+Lemma~\ref{lem:inj} & \lean{x_transcendental}, \lean{at_rat_injective}
+  (private)\\
+Proposition~\ref{prop:equation} & \lean{path_cycle_equation_iff}\\
+Lemma~\ref{lem:doubling} & \lean{cycleFactors_doubling}\\
+Lemma~\ref{lem:first} & \lean{first_factor} (private)\\
+Proposition~\ref{thm:classify} & \lean{cycleFactors_classify}\\
+Proposition~\ref{prop:indep} & \lean{floodsCompl_iff_independent},
+  \lean{floodCount_eq_indep}; for cycles \lean{floodCount_cycle_eq_indep}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The plain triple result is in \texttt{lean/FloodPolynomial/Triples.lean}, the
+third coefficient in \texttt{ThirdCoefficient.lean} and
+\texttt{ThirdWitnesses.lean}, the path-factor classification in
+\texttt{Classification.lean}, the cycle result in \texttt{CycleFactor.lean}, and
+Propositions~\ref{prop:local} and~\ref{prop:indep} in \texttt{Locality.lean}.
+In the Lean proof of the third-coefficient formula, the classification of a
+single triple is checked by evaluation over all degree and adjacency patterns,
+with degrees capped at four.
+
+\section*{Use of AI tools and credits}
+GPT-6.2 Sol (OpenAI), run in Codex, was used for proof development, Lean
+formalization, a first draft of the text, and a readability review. Claude Sonnet 5.5 (Anthropic),
+run in Claude Code, was used for parts of the path-factor proof and its Lean
+formalization, and for drafting Section~\ref{sec:paths}. Claude Opus 5.5
+(Anthropic), run in Claude Code, was used for the proofs of
+Theorems~\ref{thm:cycles} and~\ref{thm:third}, their Lean formalization, and
+copyediting.
+
+The Lean development adapts five modules of the Google DeepMind formalization
+of \cite{flood}, released under Apache-2.0 \cite{deepmind}:
+\texttt{Cascade}, \texttt{Cycles}, \texttt{DryCounts}, \texttt{Paths}, and
+\texttt{Polynomial}, now in \texttt{lean/FloodPolynomial/Source}. The imports
+and selected proofs were adapted to Lean 4.31.
+
+\begin{thebibliography}{9}
+\bibitem{flood}
+Karin R. Saoub, Michael Weselcouch, Trey Wilhoit, and Jackson Wills,
+\emph{The flood polynomial of a graph}, preprint, arXiv:2504.04233v1.
+\href{https://arxiv.org/abs/2504.04233v1}{https://arxiv.org/abs/2504.04233v1}.
+\bibitem{beaton}
+Iain Beaton, Jason I. Brown, and Ben Cameron,
+\emph{Independence equivalence classes of paths and cycles},
+Australasian Journal of Combinatorics \textbf{75}(1) (2019), 127--145.
+\href{https://arxiv.org/abs/1810.05317}{arXiv:1810.05317}.
+\bibitem{ng}
+Boon Leong Ng,
+\emph{Independence equivalence classes of paths},
+Discrete Mathematics \textbf{346}(1) (2023), 113143.
+\href{https://doi.org/10.1016/j.disc.2022.113143}{doi:10.1016/j.disc.2022.113143},
+\href{https://arxiv.org/abs/2105.01592}{arXiv:2105.01592}.
+\bibitem{deepmind}
+Google DeepMind, \emph{formal-papers-2025}, directory \texttt{arxiv/2504.04233}.
+\url{https://github.com/google-deepmind/formal-papers-2025/tree/main/arxiv/2504.04233}.
+\end{thebibliography}
+\end{document}
